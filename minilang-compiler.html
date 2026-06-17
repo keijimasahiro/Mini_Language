@@ -307,6 +307,110 @@
   .phase-row:nth-child(2) { animation-delay: .08s; }
   .phase-row:nth-child(3) { animation-delay: .16s; }
   .phase-row:nth-child(4) { animation-delay: .24s; }
+
+  /* ── COMPILER DIAGRAM ── */
+  .diagram-container {
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 24px 16px;
+    height: 100%;
+    overflow: auto;
+  }
+  .diagram-svg {
+    max-width: 620px;
+    width: 100%;
+    height: auto;
+  }
+  .diagram-svg .phase-box {
+    fill: #f5e6a3;
+    stroke: #c4a84d;
+    stroke-width: 1.5;
+    rx: 6;
+    transition: fill 0.4s, stroke 0.4s, filter 0.4s;
+  }
+  .diagram-svg .phase-box.active {
+    fill: #3ddc84;
+    stroke: #2bb06a;
+    filter: drop-shadow(0 0 8px rgba(61,220,132,0.5));
+  }
+  .diagram-svg .phase-box.error {
+    fill: #f07070;
+    stroke: #c04040;
+    filter: drop-shadow(0 0 8px rgba(240,112,112,0.5));
+  }
+  .diagram-svg .side-box {
+    fill: #6b4d8a;
+    stroke: #5a3d7a;
+    stroke-width: 1.5;
+    rx: 6;
+  }
+  .diagram-svg .side-box.active {
+    fill: #8b6db0;
+    filter: drop-shadow(0 0 8px rgba(180,142,245,0.4));
+  }
+  .diagram-svg .source-box {
+    fill: #e8dbb5;
+    stroke: #c4a84d;
+    stroke-width: 1.5;
+    rx: 4;
+  }
+  .diagram-svg .phase-text {
+    fill: #2d2010;
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    text-anchor: middle;
+    dominant-baseline: central;
+    pointer-events: none;
+  }
+  .diagram-svg .side-text {
+    fill: #ffffff;
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+    text-anchor: middle;
+    dominant-baseline: central;
+    pointer-events: none;
+  }
+  .diagram-svg .source-text {
+    fill: #5a4820;
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    text-anchor: middle;
+    dominant-baseline: central;
+    pointer-events: none;
+  }
+  .diagram-svg .arrow-line {
+    stroke: #6b4d8a;
+    stroke-width: 2;
+    fill: none;
+    marker-end: url(#arrowhead);
+  }
+  .diagram-svg .connect-line {
+    stroke: #888;
+    stroke-width: 1.2;
+    stroke-dasharray: 5,4;
+    fill: none;
+  }
+  .diagram-svg .bracket-line {
+    stroke: #888;
+    stroke-width: 1.2;
+    stroke-dasharray: 5,4;
+    fill: none;
+  }
+  .diagram-svg .source-lines {
+    stroke: #b8a060;
+    stroke-width: 1.5;
+  }
+  @keyframes diagramPulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.6; }
+  }
+  .diagram-svg .phase-box.active {
+    animation: diagramPulse 1s ease-in-out 2;
+  }
 </style>
 </head>
 <body>
@@ -379,6 +483,9 @@ print(x);"></textarea>
       <div class="tab" onclick="switchTab('output')" id="tab-output">
         <span>Hasil Program</span>
       </div>
+      <div class="tab" onclick="switchTab('diagram')" id="tab-diagram">
+        <span>Diagram Compiler</span>
+      </div>
     </div>
 
     <div id="panel-phases" class="panel active">
@@ -407,6 +514,101 @@ print(x);"></textarea>
 
     <div id="panel-output" class="panel">
       <pre id="outputView"><span style="color:var(--text3)">// Output program akan muncul di sini</span></pre>
+    </div>
+
+    <div id="panel-diagram" class="panel">
+      <div class="diagram-container">
+        <svg class="diagram-svg" viewBox="0 0 620 680" xmlns="http://www.w3.org/2000/svg">
+          <!-- Arrow marker -->
+          <defs>
+            <marker id="arrowhead" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+              <polygon points="0 0, 10 3.5, 0 7" fill="#6b4d8a"/>
+            </marker>
+          </defs>
+
+          <!-- Source Code (top) -->
+          <rect class="source-box" x="220" y="20" width="170" height="50"/>
+          <text class="source-text" x="305" y="38">Source code</text>
+          <line class="source-lines" x1="250" y1="52" x2="360" y2="52"/>
+          <line class="source-lines" x1="260" y1="58" x2="350" y2="58"/>
+
+          <!-- Arrow: Source → Lexical -->
+          <line class="arrow-line" x1="305" y1="70" x2="305" y2="95"/>
+
+          <!-- Lexical Analysis -->
+          <rect class="phase-box" id="diag-lexer" x="210" y="100" width="190" height="38"/>
+          <text class="phase-text" x="305" y="119">Lexical Analysis</text>
+
+          <!-- Arrow: Lexical → Syntax -->
+          <line class="arrow-line" x1="305" y1="138" x2="305" y2="158"/>
+
+          <!-- Syntax Analysis -->
+          <rect class="phase-box" id="diag-parser" x="210" y="163" width="190" height="38"/>
+          <text class="phase-text" x="305" y="182">Syntax Analysis</text>
+
+          <!-- Arrow: Syntax → Semantic -->
+          <line class="arrow-line" x1="305" y1="201" x2="305" y2="221"/>
+
+          <!-- Semantic Analysis -->
+          <rect class="phase-box" id="diag-semantic" x="210" y="226" width="190" height="38"/>
+          <text class="phase-text" x="305" y="245">Semantic Analysis</text>
+
+          <!-- Arrow: Semantic → ICG -->
+          <line class="arrow-line" x1="305" y1="264" x2="305" y2="284"/>
+
+          <!-- Intermediate Code Generation -->
+          <rect class="phase-box" id="diag-icg" x="200" y="289" width="210" height="48"/>
+          <text class="phase-text" x="305" y="305">Intermediate Code</text>
+          <text class="phase-text" x="305" y="323">Generation</text>
+
+          <!-- Arrow: ICG → Optimization -->
+          <line class="arrow-line" x1="305" y1="337" x2="305" y2="362"/>
+
+          <!-- Code Optimization -->
+          <rect class="phase-box" id="diag-optim" x="210" y="367" width="190" height="38"/>
+          <text class="phase-text" x="305" y="386">Code Optimization</text>
+
+          <!-- Arrow: Optimization → CodeGen -->
+          <line class="arrow-line" x1="305" y1="405" x2="305" y2="425"/>
+
+          <!-- Code Generation -->
+          <rect class="phase-box" id="diag-codegen" x="210" y="430" width="190" height="38"/>
+          <text class="phase-text" x="305" y="449">Code Generation</text>
+
+          <!-- Arrow: CodeGen → Target -->
+          <line class="arrow-line" x1="305" y1="468" x2="305" y2="498"/>
+
+          <!-- Target/Source Code (bottom) -->
+          <rect class="source-box" x="220" y="503" width="170" height="50"/>
+          <text class="source-text" x="305" y="521">Target code</text>
+          <line class="source-lines" x1="250" y1="535" x2="360" y2="535"/>
+          <line class="source-lines" x1="260" y1="541" x2="350" y2="541"/>
+
+          <!-- Symbol Table (left side) -->
+          <rect class="side-box" id="diag-symtable" x="30" y="260" width="130" height="38"/>
+          <text class="side-text" x="95" y="279">Symbol Table</text>
+
+          <!-- Bracket connecting Symbol Table to phases -->
+          <path class="bracket-line" d="M 95 240 L 95 100 L 210 119" fill="none"/>
+          <path class="bracket-line" d="M 95 240 L 95 182 L 210 182" fill="none"/>
+          <path class="bracket-line" d="M 95 298 L 95 313 L 200 313" fill="none"/>
+          <path class="bracket-line" d="M 95 298 L 95 386 L 210 386" fill="none"/>
+          <path class="bracket-line" d="M 95 298 L 95 449 L 210 449" fill="none"/>
+          <path class="bracket-line" d="M 160 279 L 200 313" fill="none"/>
+
+          <!-- Error Handler (right side) -->
+          <rect class="side-box" id="diag-errorhandler" x="460" y="260" width="130" height="38"/>
+          <text class="side-text" x="525" y="279">Error Handler</text>
+
+          <!-- Bracket connecting Error Handler to phases -->
+          <path class="bracket-line" d="M 525 260 L 525 119 L 400 119" fill="none"/>
+          <path class="bracket-line" d="M 525 260 L 525 182 L 400 182" fill="none"/>
+          <path class="bracket-line" d="M 525 260 L 525 245 L 400 245" fill="none"/>
+          <path class="bracket-line" d="M 525 298 L 525 313 L 410 313" fill="none"/>
+          <path class="bracket-line" d="M 525 298 L 525 386 L 400 386" fill="none"/>
+          <path class="bracket-line" d="M 525 298 L 525 449 L 400 449" fill="none"/>
+        </svg>
+      </div>
     </div>
   </div>
 </div>
@@ -1021,6 +1223,9 @@ function runCompile() {
   }
 
   switchTab('phases');
+
+  // Animate diagram
+  animateDiagram(success);
 }
 
 function phaseRow(ok, name, msg, idx) {
@@ -1157,6 +1362,65 @@ if (angka > 40) {
     print("Angka lebih dari 40!");
 }`;
 updateLineNumbers();
+
+// ═══════════════════════════════════════════════════════
+//  DIAGRAM ANIMATION
+// ═══════════════════════════════════════════════════════
+function animateDiagram(success) {
+  const phases = ['diag-lexer','diag-parser','diag-semantic','diag-icg','diag-optim','diag-codegen'];
+  const sides = ['diag-symtable','diag-errorhandler'];
+
+  // Reset all
+  phases.forEach(id => {
+    const el = document.getElementById(id);
+    if(el) { el.classList.remove('active','error'); }
+  });
+  sides.forEach(id => {
+    const el = document.getElementById(id);
+    if(el) { el.classList.remove('active'); }
+  });
+
+  // Count how many phases succeeded from the phaseLog
+  const phaseRows = document.querySelectorAll('#phaseLog .phase-row');
+  let okCount = 0;
+  let hasError = false;
+  phaseRows.forEach(row => {
+    if(row.classList.contains('ok')) okCount++;
+    if(row.classList.contains('err')) hasError = true;
+  });
+
+  // Map compiler phases: 0=lexer, 1=parser, 2=semantic, 3=codegen
+  // Our diagram has 6 boxes, map 4 phases to: lexer, parser, semantic, (icg+optim+codegen)
+  const phaseMapping = [
+    [0],      // Lexer → diag-lexer
+    [1],      // Parser → diag-parser
+    [2],      // Semantic → diag-semantic
+    [3,4,5],  // CodeGen → diag-icg, diag-optim, diag-codegen
+  ];
+
+  let delay = 0;
+  for(let i = 0; i < phaseRows.length; i++) {
+    const isOk = phaseRows[i].classList.contains('ok');
+    const diagIndices = phaseMapping[i] || [];
+    diagIndices.forEach((idx, j) => {
+      const el = document.getElementById(phases[idx]);
+      if(el) {
+        setTimeout(() => {
+          el.classList.add(isOk ? 'active' : 'error');
+        }, delay + j * 150);
+      }
+    });
+    delay += diagIndices.length * 150 + 200;
+  }
+
+  // Activate side boxes
+  setTimeout(() => {
+    sides.forEach(id => {
+      const el = document.getElementById(id);
+      if(el) el.classList.add('active');
+    });
+  }, 300);
+}
 </script>
 </body>
 </html>
